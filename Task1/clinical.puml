@@ -1,0 +1,58 @@
+@startuml
+!include <C4/C4_Container>
+skinparam defaultFontName Arial
+skinparam dpi 145
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam wrapWidth 250
+skinparam nodesep 30
+skinparam ranksep 44
+skinparam packageTitleAlignment left
+skinparam linetype polyline
+UpdateElementStyle("person", $bgColor="#203F5D", $fontColor="#FFFFFF", $borderColor="#203F5D")
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+UpdateElementStyle("container", $bgColor="#E1EFFA", $fontColor="#153A5A", $borderColor="#3B75A5")
+AddElementTag("data", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+AddElementTag("legacy", $bgColor="#FFF2DC", $fontColor="#6B410B", $borderColor="#AF772F")
+UpdateRelStyle("#253F54", "#49647A")
+
+title Приём и оплата  ·  C4 / контейнеры  ·  М12
+
+Person(doctor, "Врач", "Решает, принять ли\nпредложение модели")
+Person(reg, "Регистратор", "Оформляет приём и счёт")
+
+System_Boundary(c, "Клиники") {
+  Container(client, "Рабочее место", "Веб-приложение", "Новые сценарии приёма\nи оплаты")
+  Container(api, "Сервис клиники", "REST API", "Ведёт приём, выставляет счёт,\nсопоставляет платёж")
+  ContainerDb(med, "Карта и исследования", "Закрытое хранилище", "Материалы приёма\nи решение врача", $tags="data")
+  ContainerDb(ledger, "Счета клиник", "PostgreSQL", "Оплаты, возвраты,\nключи сверки", $tags="data")
+  ContainerDb(temp, "Материал для ИИ", "S3 / закрытый сегмент", "Доступ на одно задание\nс ограниченным сроком", $tags="data")
+}
+System_Boundary(b, "Банк") {
+  Container(pay, "Платёжный сервис", "Go / Java", "Новый метод оплаты\nза прежним API")
+  ContainerDb(book, "Реестр банка", "PostgreSQL", "Проводки и события\nв одной транзакции", $tags="data")
+}
+System_Ext(infer, "Медицинский ИИ", "Python / сервис анализа\nНезависимая смена модели")
+System_Boundary(old, "Функции в процессе переноса") {
+  Container(pb, "Прежние экраны", "PowerBuilder", "Оставшиеся операции\nрегистратуры", $tags="legacy")
+  ContainerDb(dwh, "Исходная система", "SQL Server 2008", "История и оставшиеся\nпроцедуры", $tags="legacy")
+  Container(esb, "Адаптер", "Apache Camel", "Перевод старых сообщений\nв контракт клиники", $tags="legacy")
+  Container(bi, "Прежние отчёты", "Power BI", "Сверка итогов на время\nперехода", $tags="legacy")
+}
+Rel_D(doctor, client, "Ведёт приём", "HTTPS")
+Rel_D(reg, client, "Выставляет счёт", "HTTPS")
+Rel_D(reg, pb, "Выполняет старые операции")
+Rel_L(pb, dwh, "Вызывает процедуры", "SQL")
+Rel_U(bi, dwh, "Читает разрешённые итоги", "SQL")
+Rel_D(pb, esb, "Передаёт старые сообщения", "HTTPS")
+Rel_R(esb, api, "Передаёт команды", "REST / TLS")
+Rel_D(client, api, "Отправляет запрос", "REST / TLS")
+Rel_D(api, med, "Ведёт карту", "Закрытый API")
+Rel_D(api, ledger, "Учитывает оплату", "SQL")
+Rel_D(api, temp, "Готовит объект", "S3 API")
+Rel_R(api, pay, "Запрашивает оплату\nи её статус", "REST / mTLS")
+Rel_L(pay, api, "Уведомляет об оплате", "Webhook / mTLS")
+Rel_D(pay, book, "Фиксирует проводку", "SQL")
+Rel_D(api, infer, "Передаёт задание,\nполучает ответ", "REST / mTLS")
+Rel_U(infer, temp, "Читает один объект", "HTTPS")
+@enduml

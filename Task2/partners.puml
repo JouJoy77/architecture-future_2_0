@@ -1,0 +1,43 @@
+@startuml
+!include <C4/C4_Container>
+HIDE_STEREOTYPE()
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam nodesep 32
+skinparam ranksep 44
+skinparam linetype polyline
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+AddElementTag("process", $bgColor="#DEEDFF", $fontColor="#143C63", $borderColor="#386A9B", $shape=RoundedBoxShape())
+AddElementTag("store", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+UpdateRelStyle("#253F54", "#49647A")
+
+' Нотация DFD. У процесса есть номер, у хранилища — индекс D.
+!procedure $Process($id, $name)
+  Container($id, $name, "", "", $tags="process")
+!endprocedure
+!procedure $Store($id, $name)
+  ContainerDb($id, $name, "", "", $tags="store")
+!endprocedure
+
+title DFD  ·  Поступление лекарств и обслуживание приборов
+
+System_Ext(vendor, "Фармкомпания")
+System_Ext(stock, "Склад клиники")
+System_Ext(maker, "Производитель приборов")
+System_Ext(tech, "Инженер клиники")
+$Process(supply, "4  Сверить поставку и движение\nФармацевтика")
+$Process(maintenance, "5  Рассчитать простой\nЭлектроника")
+$Store(d6, "D6  Партии и остатки")
+$Store(d7, "D7  Реестр приборов и интервалы")
+
+Rel_D(vendor, supply, "Каталог, партия,\nколичество, срок")
+Rel_D(stock, supply, "Приёмка, выдача,\nсписание")
+Rel_D(supply, d6, "Проводки склада,\nостаток")
+Rel_U(d6, supply, "Остаток на начало,\nключ партии")
+Rel_D(maker, maintenance, "Статус ремонта,\nвремя события")
+Rel_D(tech, maintenance, "Модель, филиал,\nграфик работы")
+Rel_D(maintenance, d7, "Интервалы простоя,\nфонд времени")
+Rel_U(d7, maintenance, "История состояний")
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+!include <C4/C4_Container>
+HIDE_STEREOTYPE()
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam nodesep 32
+skinparam ranksep 44
+skinparam linetype polyline
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+AddElementTag("process", $bgColor="#DEEDFF", $fontColor="#143C63", $borderColor="#386A9B", $shape=RoundedBoxShape())
+AddElementTag("store", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+UpdateRelStyle("#253F54", "#49647A")
+
+' Нотация DFD. У процесса есть номер, у хранилища — индекс D.
+!procedure $Process($id, $name)
+  Container($id, $name, "", "", $tags="process")
+!endprocedure
+!procedure $Store($id, $name)
+  ContainerDb($id, $name, "", "", $tags="store")
+!endprocedure
+
+title DFD  ·  Публикация доменных данных и построение отчёта
+
+$Store(d3, "D3  Счета клиник")
+$Store(d4, "D4  Реестр банка")
+$Store(d5, "D5  Счётчики ИИ")
+$Store(d6, "D6  Остатки")
+$Store(d7, "D7  Приборы")
+$Process(pc, "6.1  Рассчитать\nсборы")
+$Process(pb, "6.2  Свести\nоперации банка")
+$Process(pa, "6.3  Свести\nметрики ИИ")
+$Process(pp, "6.4  Снять\nостатки")
+$Process(pd, "6.5  Свести\nпростои")
+Rel_D(d3, pc, "Суммы по дню\nи филиалу")
+Rel_D(d4, pb, "Итоги по валюте\nи продукту")
+Rel_D(d5, pa, "Числа вызовов,\nраспределения")
+Rel_D(d6, pp, "Итоги по складу\nи группе")
+Rel_D(d7, pd, "Минуты по модели\nи филиалу")
+
+$Process(load, "7  Проверить выпуск\nи обновить витрины")
+$Store(d8, "D8  Принятые версии\nи витрины")
+$Store(d9, "D9  Каталог, правила\nи шаблоны")
+$Store(d10, "D10  Аудит доступа")
+$Process(report, "8  Применить права\nи собрать отчёт")
+$Process(govern, "9  Согласовать\nпоказатели и доступ")
+System_Ext(owner, "Владелец набора,\nголовной офис и ИБ")
+System_Ext(emp, "Сотрудник")
+System_Ext(idp, "Служба идентификации")
+
+Rel_D(pc, load, "Счета, оплаты,\nвозвраты")
+Rel_D(pb, load, "Оборот,\nкомиссии")
+Rel_D(pa, load, "Ошибки, вызовы,\np95")
+Rel_D(pp, load, "Остатки\nна конец дня")
+Rel_D(pd, load, "Простой,\nфонд времени")
+Rel_D(load, d9, "Ревизия, время")
+Rel_U(d9, load, "Схема выпуска")
+Rel_L(owner, govern, "Определения,\nроли и справочники")
+Rel_D(govern, d9, "Формулы, схемы,\nправа")
+Rel_D(load, d8, "Проверенные данные")
+Rel_D(d8, report, "Разрешённый срез")
+Rel_D(d9, report, "Формулы, права,\nактивная версия")
+Rel_U(report, d9, "Шаблон")
+Rel_D(report, d10, "Пользователь,\nдействие, исход")
+Rel_U(idp, report, "Роли, филиалы")
+Rel_U(emp, report, "Показатели,\nфильтры")
+Rel_D(report, emp, "Отчёт, свежесть")
+@enduml
