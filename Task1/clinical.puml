@@ -16,27 +16,29 @@ AddElementTag("data", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#3
 AddElementTag("legacy", $bgColor="#FFF2DC", $fontColor="#6B410B", $borderColor="#AF772F")
 UpdateRelStyle("#253F54", "#49647A")
 
-title Приём и оплата  ·  C4 / контейнеры  ·  М12
+title Приём, оплата и публикация сборов  ·  C4 / контейнеры  ·  М12
 
 Person(doctor, "Врач", "Решает, принять ли\nпредложение модели")
 Person(reg, "Регистратор", "Оформляет приём и счёт")
 
 System_Boundary(c, "Клиники") {
   Container(client, "Рабочее место", "Веб-приложение", "Новые сценарии приёма\nи оплаты")
-  Container(api, "Сервис клиники", "REST API", "Ведёт приём, выставляет счёт,\nсопоставляет платёж")
+  Container(api, "Сервис клиники", "REST API / Webhook", "Ведёт приём, проверяет счёт,\nпреобразует статусы банка")
   ContainerDb(med, "Карта и исследования", "Закрытое хранилище", "Материалы приёма\nи решение врача", $tags="data")
   ContainerDb(ledger, "Счета клиник", "PostgreSQL", "Оплаты, возвраты,\nключи сверки", $tags="data")
+  Container(publisher, "Издатель сборов", "Python / SQL", "Пакетный расчёт по филиалам\nи валютам каждые 5 минут")
   ContainerDb(temp, "Материал для ИИ", "S3 / закрытый сегмент", "Доступ на одно задание\nс ограниченным сроком", $tags="data")
 }
 System_Boundary(b, "Банк") {
-  Container(pay, "Платёжный сервис", "Go / Java", "Новый метод оплаты\nза прежним API")
+  Container(pay, "Платёжный сервис", "Go / Java", "Проверяет лимиты, проводит\nплатёж, считает комиссию")
   ContainerDb(book, "Реестр банка", "PostgreSQL", "Проводки и события\nв одной транзакции", $tags="data")
 }
 System_Ext(infer, "Медицинский ИИ", "Python / сервис анализа\nНезависимая смена модели")
+System_Ext(reports, "Платформа отчётности", "Apache Kafka\nТема сборов клиник")
 System_Boundary(old, "Функции в процессе переноса") {
   Container(pb, "Прежние экраны", "PowerBuilder", "Оставшиеся операции\nрегистратуры", $tags="legacy")
   ContainerDb(dwh, "Исходная система", "SQL Server 2008", "История и оставшиеся\nпроцедуры", $tags="legacy")
-  Container(esb, "Адаптер", "Apache Camel", "Перевод старых сообщений\nв контракт клиники", $tags="legacy")
+  Container(esb, "ESB для старых экранов", "Apache Camel", "ФЛК старых сообщений,\nперевод и маршрутизация", $tags="legacy")
   Container(bi, "Прежние отчёты", "Power BI", "Сверка итогов на время\nперехода", $tags="legacy")
 }
 Rel_D(doctor, client, "Ведёт приём", "HTTPS")
@@ -45,13 +47,15 @@ Rel_D(reg, pb, "Выполняет старые операции")
 Rel_L(pb, dwh, "Вызывает процедуры", "SQL")
 Rel_U(bi, dwh, "Читает разрешённые итоги", "SQL")
 Rel_D(pb, esb, "Передаёт старые сообщения", "HTTPS")
-Rel_R(esb, api, "Передаёт команды", "REST / TLS")
+Rel_R(esb, api, "Передаёт команду\nв формате API", "REST / TLS")
 Rel_D(client, api, "Отправляет запрос", "REST / TLS")
 Rel_D(api, med, "Ведёт карту", "Закрытый API")
-Rel_D(api, ledger, "Учитывает оплату", "SQL")
+Rel_D(api, ledger, "Учитывает оплату\nодин раз", "SQL")
+Rel_U(publisher, ledger, "Читает разрешённые\nитоги", "SQL")
+Rel_D(publisher, reports, "Публикует агрегаты", "clinic.collections.v1 / TLS")
 Rel_D(api, temp, "Готовит объект", "S3 API")
 Rel_R(api, pay, "Запрашивает оплату\nи её статус", "REST / mTLS")
-Rel_L(pay, api, "Уведомляет об оплате", "Webhook / mTLS")
+Rel_L(pay, api, "Передаёт статус\nи номер события", "Webhook / mTLS")
 Rel_D(pay, book, "Фиксирует проводку", "SQL")
 Rel_D(api, infer, "Передаёт задание,\nполучает ответ", "REST / mTLS")
 Rel_U(infer, temp, "Читает один объект", "HTTPS")
