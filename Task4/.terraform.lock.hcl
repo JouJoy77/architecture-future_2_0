@@ -1,0 +1,22 @@
+# This file is maintained automatically by "terraform init".
+# Manual edits may be lost in future updates.
+
+provider "registry.terraform.io/yandex-cloud/yandex" {
+  version     = "0.269.0"
+  constraints = "0.269.0"
+  hashes = [
+    "h1:6X6UmBD3dPFScHyeDSoDEH7D5F6zVQ0tvQdHuvJKlTM=",
+    "zh:0efe4a57fff04bdd147bcc7d700e2a515caa5e40d0936b6ed0206fbb43097f1c",
+    "zh:1237fc0091658870c0868c78e5af52f080f2f32e9934cf29634152845c57bc59",
+    "zh:1a740657c4b01834080617f621f980503ccb55134715ca05b1707d3c52cac8a6",
+    "zh:2aabb6edba63239c2ab9b685e555ef4f2cee02f170a6921daec3ee7e14dc3662",
+    "zh:9f422957409017fb8cc7ef3845aa8fdfbc655441bb95066626cc7d23223a5a08",
+    "zh:a0e2c9b0861e779993046b2381ec29fefeead5275982b230570a1b6f8e0d30d3",
+    "zh:e02fd00f802024421585ccaf24b582877cdc070a83046eacbad8f6495d92f19e",
+    "zh:f2c1c9dcac405c5e5dbcb504c308a515f4a6c6269b96dc1a92a61ac8bf17feff",
+    "zh:f7f2da36e5c930f1953cb67ff8b821246b31afbfbe8147041161c5dd537d40fd",
+    "zh:f802362bf22e294cc3bacfbabcfc7434e6275a9c46408a729069b46df09c48d9",
+    "zh:f8f467c0a80b7a032db9b45bafd9c70675c2219aa400b988548b1f4a63e859c4",
+    "zh:fdee8cb9ad1c91d5b749a86a99f56a5d0b7e4688a563b472de4404628118f21b",
+  ]
+}

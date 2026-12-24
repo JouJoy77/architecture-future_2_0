@@ -1,0 +1,54 @@
+@startgantt
+' Январь — условный первый месяц программы.
+language ru
+title План на год  ·  от согласования границ до запуска портала
+Project starts 2027-01-01
+printscale monthly zoom 2
+Label on first column and left aligned
+skinparam dpi 145
+<style>
+ganttDiagram {
+  task {
+    FontName Arial
+    FontColor #193B55
+    FontSize 14
+    BackGroundColor #ACCFEA
+    LineColor #41749F
+  }
+  milestone {
+    FontColor #154638
+    FontSize 14
+    BackGroundColor #187761
+    LineColor #187761
+  }
+  separator {
+    FontColor #233C4F
+    FontSize 14
+    BackGroundColor #E8EFF5
+    LineColor #E8EFF5
+  }
+}
+</style>
+
+-- М1–М2   Согласование решения --
+[Границы доменов, формулы, замеры] starts 2027-01-01 and ends 2027-02-28
+[Утверждены проекты и владельцы] happens 2027-02-28
+-- М3–М4   Изолированная платформа --
+[Сети, права, резервные копии] starts 2027-03-01 and ends 2027-04-15
+[Первые выпуски клиники и банка] starts 2027-03-15 and ends 2027-04-30
+[Проверены изоляция и восстановление] happens 2027-04-30
+-- М5–М6   Пилот в двух филиалах --
+[Конструктор, каталог и экспорт] starts 2027-05-01 and ends 2027-06-14
+[Сверка и проверка под нагрузкой] starts 2027-06-15 and ends 2027-06-30
+[Принят отчёт по сборам] happens 2027-06-30
+-- М7–М9   Самостоятельные релизы --
+[Новый способ оплаты, переход на API] starts 2027-07-01 and ends 2027-08-31
+[Проверка модели и ручного режима] starts 2027-07-01 and ends 2027-08-31
+[Поставки и сервис оборудования] starts 2027-08-01 and ends 2027-09-30
+[Четыре релиза без доработки DWH] happens 2027-09-30
+-- М10–М12   Запуск и сопровождение --
+[Учения по отказу зоны] starts 2027-10-01 and ends 2027-10-31
+[Подключение филиалов, обучение] starts 2027-11-01 and ends 2027-12-15
+[Отключение старых маршрутов] starts 2027-12-01 and ends 2027-12-31
+[Портал передан в эксплуатацию] happens 2027-12-31
+@endgantt

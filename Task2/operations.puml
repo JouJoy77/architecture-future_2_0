@@ -1,0 +1,57 @@
+@startuml
+!include <C4/C4_Container>
+HIDE_STEREOTYPE()
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam nodesep 32
+skinparam ranksep 44
+skinparam linetype polyline
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+AddElementTag("process", $bgColor="#DEEDFF", $fontColor="#143C63", $borderColor="#386A9B", $shape=RoundedBoxShape())
+AddElementTag("store", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+UpdateRelStyle("#253F54", "#49647A")
+
+' Нотация DFD. У процесса есть номер, у хранилища — индекс D.
+!procedure $Process($id, $name)
+  Container($id, $name, "", "", $tags="process")
+!endprocedure
+!procedure $Store($id, $name)
+  ContainerDb($id, $name, "", "", $tags="store")
+!endprocedure
+
+title DFD  ·  Приём, заключение врача и оплата счёта
+
+System_Ext(dr, "Врач")
+System_Ext(reg, "Регистратор")
+$Process(visit, "1.1  Оформить приём\nКлиника")
+$Process(bill, "1.2  Учесть оплату\nКлиника")
+$Process(model, "2  Обработать задание\nМедицинский ИИ")
+$Process(pay, "3  Провести платёж\nБанк")
+
+$Store(d1, "D1  Карта и\nисследования")
+$Store(d2, "D2  Временный\nобъект")
+$Store(d3, "D3  Счета и оплаты\nклиники")
+$Store(d4, "D4  Проводки\nи события банка")
+$Store(d5, "D5  Счётчики ИИ\nи гистограмма задержек")
+
+Rel_D(dr, visit, "Выбор материала,\nрешение врача")
+Rel_U(visit, dr, "Ответ модели")
+Rel_L(visit, d1, "Запись приёма")
+Rel_R(d1, visit, "Материал")
+Rel_D(visit, d2, "Разрешённый\nфрагмент")
+Rel_D(d2, model, "Объект задания")
+Rel_D(visit, model, "Ключ задания,\nвременная ссылка")
+Rel_U(model, visit, "Ответ, версия\nмодели")
+Rel_D(model, d5, "Время, версия,\nкод исхода")
+Rel_L(visit, bill, "Тариф и объём\nк оплате")
+Rel_D(reg, bill, "Счёт, способ\nоплаты")
+Rel_U(bill, reg, "Статус счёта")
+Rel_D(bill, d3, "Счёт, оплата,\nвозврат")
+Rel_U(d3, bill, "Ключ и остаток")
+Rel_D(bill, pay, "Ключ, сумма,\nвалюта, метод")
+Rel_U(pay, bill, "Статус, номер события,\nреестр сверки")
+Rel_D(pay, d4, "Проводка,\nсобытие")
+Rel_U(d4, pay, "Статус по ключу")
+@enduml

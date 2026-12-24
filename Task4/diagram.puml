@@ -1,0 +1,44 @@
+@startuml
+!include <C4/C4_Component>
+skinparam defaultFontName Arial
+skinparam dpi 145
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam ranksep 48
+skinparam nodesep 30
+skinparam linetype polyline
+UpdateElementStyle("component", $bgColor="#DEEDFF", $fontColor="#143C63", $borderColor="#386A9B")
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+AddElementTag("manual", $bgColor="#FFF2DC", $fontColor="#6B410B", $borderColor="#AF772F")
+AddElementTag("compute", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+UpdateRelStyle("#253F54", "#49647A")
+
+title Yandex Cloud  ·  Автоматизация развёртывания  ·  одна ВМ
+
+Person(setup, "Инженер  ·  вручную", "Выбирает каталог, проверяет\nбиллинг, IAM и план", $tags="manual")
+System_Ext(tf, "Terraform CLI", "Провайдер yandex 0.269.0\nСостояние локально")
+System_Ext(image, "Образ Ubuntu 24.04", "Чтение standard-images\nили заданный image_id")
+
+Boundary(yc, "Учебный каталог Yandex Cloud", "Terraform создаёт 7 ресурсов") {
+  Component(net, "Сеть", "yandex_vpc_network.reporting", "Изолированная VPC")
+  Component(nat, "Общий NAT", "yandex_vpc_gateway.outbound", "Только исходящие соединения")
+  Component(routes, "Таблица маршрутов", "yandex_vpc_route_table.private", "Маршрут 0.0.0.0/0 через NAT")
+  Component(subnet, "Подсеть", "yandex_vpc_subnet.private", "10.77.0.0/24 в ru-central1-a")
+  Component(sg, "Группа безопасности", "yandex_vpc_security_group.worker", "Без входящих правил\nHTTPS, DNS, метаданные")
+  ComponentDb(disk, "Загрузочный диск", "yandex_compute_disk.boot", "network-hdd, 20 ГиБ\nauto_delete = false", $tags="compute")
+  Component(vm, "ВМ worker-01", "yandex_compute_instance.worker", "2 vCPU × 20%, 2 ГиБ RAM\nБез публичного IP, nat = false", $tags="compute")
+}
+Rel_R(setup, tf, "Запускает plan и apply", "YC_*")
+Rel_R(tf, image, "Читает ID", "data при image_id = null")
+Rel_D(tf, yc, "Применяет проверенный план", "Compute API / VPC API")
+Lay_D(tf, net)
+Rel_D(net, routes, "network_id")
+Rel_D(nat, routes, "gateway_id")
+Rel_D(net, sg, "network_id")
+Rel_D(net, subnet, "network_id")
+Rel_D(routes, subnet, "route_table_id")
+Rel_D(image, disk, "image_id")
+Rel_D(subnet, vm, "subnet_id")
+Rel_D(sg, vm, "security_group_ids")
+Rel_D(disk, vm, "disk_id")
+@enduml

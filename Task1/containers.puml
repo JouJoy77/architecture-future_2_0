@@ -1,0 +1,52 @@
+@startuml
+!include <C4/C4_Container>
+skinparam defaultFontName Arial
+skinparam dpi 145
+skinparam titleFontSize 19
+skinparam titleFontColor #163650
+skinparam wrapWidth 250
+skinparam nodesep 30
+skinparam ranksep 44
+skinparam packageTitleAlignment left
+skinparam linetype polyline
+UpdateElementStyle("person", $bgColor="#203F5D", $fontColor="#FFFFFF", $borderColor="#203F5D")
+UpdateElementStyle("external_system", $bgColor="#F4F5F6", $fontColor="#334659", $borderColor="#8496A5")
+UpdateElementStyle("container", $bgColor="#E1EFFA", $fontColor="#153A5A", $borderColor="#3B75A5")
+AddElementTag("data", $bgColor="#E2F3ED", $fontColor="#104D40", $borderColor="#35836C")
+AddElementTag("legacy", $bgColor="#FFF2DC", $fontColor="#6B410B", $borderColor="#AF772F")
+UpdateRelStyle("#253F54", "#49647A")
+
+title Портал и публикация данных  ·  C4 / контейнеры  ·  М12
+
+System_Ext(clinic, "Клиники", "Счета, оплаты и возвраты\nпо филиалам")
+System_Ext(bank, "Банк", "Свой цикл релизов\nОборот и комиссии")
+System_Ext(ai, "Медицинский ИИ", "Смена модели внутри домена\nТолько метрики сервиса")
+System_Ext(partners, "Фармацевтика и электроника", "По адаптеру на каждый формат\nДва независимых издателя")
+
+System_Boundary(platform, "Платформа отчётности") {
+  ContainerQueue(bus, "Публикации доменов", "Apache Kafka", "Отдельные темы и права\nдля каждого издателя")
+  Container(load, "Проверка выпусков", "Python", "Схема, полнота, ревизия\nи контрольные суммы")
+  ContainerDb(archive, "Архив выпусков", "S3", "Принятые версии\nдля повторной загрузки", $tags="data")
+  ContainerDb(mart, "Витрины", "ClickHouse", "Готовые дневные и месячные\nсрезы для быстрых отчётов", $tags="data")
+  ContainerDb(catalog, "Каталог и шаблоны", "PostgreSQL", "Формулы, права, версии,\nвремя обновления и аудит", $tags="data")
+  Container(api, "Сервис отчётов", "Python / REST", "Проверяет доступ и строит\nзапрос по шаблону")
+  Container(ui, "Конструктор отчётов", "React", "Фильтры, шаблоны, экспорт\nи ведение каталога")
+}
+
+Person(emp, "Сотрудник", "Директор, аналитик\nили владелец набора")
+System_Ext(idp, "Корпоративный вход", "Учётная запись, роли\nи область доступа")
+
+Rel_R(clinic, bus, "Сборы", "v1 / TLS")
+Rel_D(bank, bus, "Обороты", "v1 / TLS")
+Rel_D(ai, bus, "Счётчики", "v1 / TLS")
+Rel_L(partners, bus, "Остатки и простои", "v1 / TLS")
+Rel_U(load, bus, "Получает выпуски", "Kafka / TLS")
+Rel_R(load, archive, "Пишет и читает версии", "S3 API")
+Rel_D(load, mart, "Загружает срезы", "SQL / TLS")
+Rel_D(load, catalog, "Сверяет схему,\nотмечает готовность", "SQL")
+Rel_U(api, mart, "Читает доступный срез", "SQL / TLS")
+Rel_U(api, catalog, "Ведёт каталог, шаблоны\nи журнал доступа", "SQL")
+Rel_U(emp, ui, "Собирает отчёт или\nсогласует показатель", "HTTPS")
+Rel_U(ui, api, "Передаёт запрос\nили правку каталога", "HTTPS / JSON")
+Rel_R(api, idp, "Проверяет личность\nи полномочия", "OIDC / HTTPS")
+@enduml
